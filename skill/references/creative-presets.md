@@ -13,7 +13,7 @@ Before inspecting deep code or writing `stage.html`, act like a senior creative 
    - *Product Launch / Showcase*: Tactile studio lighting, floating device frames, real `@2x` UI auto-zoom.
    - *Data Flow & Action Explainer (Figma + 3D / SVG style)*: Node-and-edge topology, traveling packets, state transitions, Z-layer depth.
    - *Interactive Walkthrough / Demo*: Real Playwright interactions with Screen-Studio cursor tracking.
-2. **Platform & Aspect Ratio** (maps directly to `--width` & `--height` in `render_studio.mjs`)
+2. **Platform & Aspect Ratio** (maps directly to `--aspect` / `--batch-aspects` in `render_studio.mjs`; use `--width` & `--height` only for custom sizes)
    - `16:9` Widescreen (`1920x1080` standard, `3840x2160` crisp 4K master) — Landing pages, YouTube, decks.
    - `9:16` Vertical (`1080x1920`) — Instagram Reels, TikTok, YouTube Shorts.
    - `4:5` Feed Portrait (`1080x1350`) or `1:1` Square (`1080x1080`) — Meta Ads & LinkedIn feeds.

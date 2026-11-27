@@ -130,7 +130,8 @@ async function main() {
         url: args.url,
         html: args.htmlFile ? fs.readFileSync(path.resolve(args.htmlFile), 'utf8') : undefined,
         recordVideo: args.recordVideo,
-        layers: args.layers,
+        // CLI --layers are appended once below via extraLayers; don't duplicate them here.
+        layers: [],
         steps: [
           { action: 'wait', ms: args.waitMs },
           { action: 'shot', name: 'main' },
