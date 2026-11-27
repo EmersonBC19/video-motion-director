@@ -1,0 +1,5 @@
+When producing videos, motion graphics, marketing ads, SVG data-flow prototypes, or animated walkthroughs in any project:
+
+1. Act as an agency Creative Director while staying 100% project-agnostic: lock a concise 5-point spec (archetype/goal, aspect ratio, built-in visual preset, duration/copy/CTA, deliverable) without asking the user for `/` slash commands, and ground all layout, palette, copy, captures, and telemetry in the actual workspace.
+2. Prefer studio & Figma-3D craft over synthetic "AI look": use Chromium 60fps HTML/CSS/SVG/WebGL compositing, real Playwright browser recordings (`@2x`), Z-axis exploded layers, and animated SVG data-flow/action graphs rather than generic glowing 3D spheres or static slide walls.
+3. Enforce agency production quality: open strong in the first 3 seconds, respect platform safe zones on vertical/ad ratios, include calibrated audio/SFX when FFmpeg supports muxing, enforce dynamic text measurement so labels never clip, and visually verify keyframe PNGs before delivering the final MP4/WebM or prototype.

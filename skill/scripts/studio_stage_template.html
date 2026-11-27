@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script src="./studio_kit.js"></script>
+<style>
+  :root {
+    --stage-w: 1920px;
+    --stage-h: 1080px;
+    --safe-top: 72px;
+    --safe-right: 96px;
+    --safe-bottom: 84px;
+    --safe-left: 96px;
+    --ui-scale: 1;
+
+    --bg: #0A0B10;
+    --surface: rgba(18, 21, 32, 0.9);
+    --border: rgba(255, 255, 255, 0.11);
+    --accent: #38BDF8;
+    --accent-2: #8B5CF6;
+    --ok: #10B981;
+    --warn: #F59E0B;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --font-sans: 'Inter', 'SF Pro Display', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Cascadia Mono', Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: var(--stage-w);
+    height: var(--stage-h);
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .stage {
+    position: relative;
+    width: var(--stage-w);
+    height: var(--stage-h);
+    perspective: 1450px;
+    background:
+      radial-gradient(980px 580px at 18% 12%, rgba(56, 189, 248, 0.11), transparent 65%),
+      radial-gradient(920px 620px at 84% 88%, rgba(139, 92, 246, 0.10), transparent 65%),
+      linear-gradient(180deg, #090A0F 0%, #0D101B 100%);
+  }
+
+  .camera-rig {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform-origin: center center;
+    will-change: transform;
+  }
+
+  /* Respects aspect-specific safe zones automatically */
+  .safe-frame {
+    position: absolute;
+    top: var(--safe-top);
+    right: var(--safe-right);
+    bottom: var(--safe-bottom);
+    left: var(--safe-left);
+    padding-bottom: calc(64px * var(--ui-scale));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transform-style: preserve-3d;
+  }
+
+  .film-grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 90;
+    opacity: 0.032;
+    mix-blend-mode: overlay;
+  }
+  .vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 88;
+    background: radial-gradient(circle at 50% 50%, transparent 58%, rgba(4, 6, 12, 0.55) 100%);
+  }
+
+  .studio-frame {
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 36px 90px -18px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+
+  .cursor {
+    position: absolute;
+    z-index: 70;
+    width: 30px;
+    height: 36px;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
+    transform-origin: 4px 4px;
+  }
+  .ripple {
+    position: absolute;
+    z-index: 65;
+    border-radius: 999px;
+    border: 2.5px solid var(--accent);
+    pointer-events: none;
+  }
+
+  .caption-box {
+    position: absolute;
+    left: var(--safe-left);
+    right: var(--safe-right);
+    bottom: calc(var(--safe-bottom) + 14px);
+    text-align: center;
+    font-size: calc(30px * var(--ui-scale));
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
+    z-index: 80;
+    pointer-events: none;
+  }
+
+  .progress-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    z-index: 95;
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="camera-rig" id="cameraRig">
+    <div id="sceneRoot" class="safe-frame">
+      <!-- Replace with project-specific scenes, captures, Exploded Z-layers, or FlowGraph SVG -->
+      <div id="heroLockup" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(20px * var(--ui-scale)); width:100%;">
+        <div id="kicker" style="font-family:var(--font-mono); font-size:calc(15px * var(--ui-scale)); letter-spacing:0.14em; text-transform:uppercase; color:var(--accent); opacity:0;">STUDIO ENGINE READY</div>
+        <h1 id="headline" data-fit="shrink" style="font-size:calc(78px * var(--ui-scale)); font-weight:800; letter-spacing:-0.04em; line-height:1.05; text-align:center; max-width:92%;">Crafted Motion. Zero Template Feel.</h1>
+        <p id="sub" data-fit="shrink" style="font-size:calc(24px * var(--ui-scale)); color:var(--muted); max-width:85%; text-align:center;">60fps Chromium compositing · Figma-3D &amp; SVG flows · Procedural sound design</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="caption-box" id="captions"></div>
+
+  <svg class="film-grain" width="1920" height="1080" aria-hidden="true">
+    <filter id="studioNoise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#studioNoise)" />
+  </svg>
+  <div class="vignette"></div>
+  <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<script>
+  window.STAGE_CONFIG = {
+    aspect: '16:9',
+    preset: 'studio-showcase',
+    duration: 8,
+    fps: 60,
+  };
+
+  // Backwards-compatible alias plus full StudioKit access
+  const Studio = window.StudioKit;
+
+  (function initStage() {
+    const q = new URLSearchParams(window.location.search);
+    const aspect = q.get('aspect') || window.STAGE_CONFIG.aspect;
+    const preset = q.get('preset') || window.STAGE_CONFIG.preset;
+    const safeZones = q.get('safeZones') === '1';
+
+    const presetCfg = Studio.applyPreset(preset, window.STAGE_CONFIG.themeOverrides || {});
+    const aspectSpec = Studio.applyStageFormat(aspect, { showSafeZones: safeZones });
+    window.__ACTIVE_PRESET__ = presetCfg;
+    window.__ACTIVE_ASPECT__ = aspectSpec;
+  })();
+
+  // Override window.renderStudioFrame(t, frame, totalFrames, fps) in each project stage
+  window.renderStudioFrame = function (t, frame, totalFrames, fps) {
+    const k = Studio.easeOutExpo(Studio.seg(t, 0.1, 0.8));
+    const h = Studio.spring(Studio.seg(t, 0.25, 1.35));
+    const s = Studio.easeOutExpo(Studio.seg(t, 0.6, 1.5));
+
+    const kicker = document.getElementById('kicker');
+    const headline = document.getElementById('headline');
+    const sub = document.getElementById('sub');
+    kicker.style.opacity = k;
+    kicker.style.transform = `translate3d(0, ${(1 - k) * 16}px, 0)`;
+    headline.style.opacity = Studio.clamp(h);
+    headline.style.transform = `translate3d(0, ${(1 - h) * 34}px, 0) scale(${Studio.lerp(0.94, 1, h)})`;
+    sub.style.opacity = s;
+    sub.style.transform = `translate3d(0, ${(1 - s) * 20}px, 0)`;
+
+    const base = window.__ACTIVE_PRESET__?.cameraBase || { rotX: 0, rotY: 0, rotZ: 0 };
+    const drift = Studio.lerp(1.0, 1.045, Studio.seg(t, 0, totalFrames / fps));
+    Studio.applyCamera({
+      x: 0,
+      y: 0,
+      zoom: drift,
+      rotX: (base.rotX || 0) + Math.sin(t * 0.7) * 0.8,
+      rotY: (base.rotY || 0) + Math.cos(t * 0.5) * 1.1,
+      rotZ: base.rotZ || 0,
+    });
+  };
+
+  window.__setStudioTime = async function (t, frame, totalFrames, fps) {
+    const maybePromise = window.renderStudioFrame(t, frame, totalFrames, fps);
+    if (maybePromise && typeof maybePromise.then === 'function') {
+      await maybePromise;
+    }
+    const bar = document.getElementById('progressBar');
+    if (bar) bar.style.width = `${(frame / Math.max(1, totalFrames - 1)) * 100}%`;
+  };
+
+  // Mount interactive prototype controls automatically when opened directly in browser
+  window.addEventListener('DOMContentLoaded', () => {
+    Studio.mountInteractiveUI({
+      duration: window.STAGE_CONFIG.duration,
+      fps: window.STAGE_CONFIG.fps,
+      aspect: new URLSearchParams(window.location.search).get('aspect') || window.STAGE_CONFIG.aspect,
+    });
+  });
+</script>
+</body>
+</html>

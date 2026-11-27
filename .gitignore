@@ -1,0 +1,9 @@
+node_modules/
+scratch/
+*.mp4
+*.webm
+*.wav
+*.png
+preview_*/
+.DS_Store
+Thumbs.db

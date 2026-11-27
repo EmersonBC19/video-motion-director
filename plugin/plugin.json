@@ -1,0 +1,12 @@
+{
+  "name": "video-motion-director",
+  "displayName": "Video Motion Director",
+  "version": "1.2.0",
+  "description": "Project-agnostic agency motion studio: guided creative brief, built-in cinematography/ad/3D-diagram presets, live Chromium capture with auto-zoom, SVG data-flow prototyping, procedural SFX, and 60fps H.264 MP4 rendering.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Create a 15s vertical Reels/Meta ad showcasing this product with a strong hook and CTA",
+    "Design an exploded 3D UI & animated SVG data-flow explainer showing how this system works",
+    "Record a natural live walkthrough of this web app with Screen-Studio auto-zoom"
+  ]
+}
