@@ -23,6 +23,10 @@ El agente ya incorpora la gramática visual de producción sin exigir al usuario
 - **Briefing previo de 5 puntos** ([creative-presets.md](skill/references/creative-presets.md)): define objetivo/arquetipo, formato (`16:9`, `9:16`, `4:5`, `1:1`, `4K`), preset visual, duración/idioma/CTA y entregable.
 - **Presets integrados**: *Studio Showcase*, *Meta / Social Ad* (con zonas seguras y hook 3s), *Exploded View 3D*, *SVG Data Flow & Actions*, *Blueprint CAD*, *3D Billboard*, *Editorial*, *Cinematic Low Angle* y *Contraluz*.
 
+## Hoja de ruta
+
+Las fases pendientes (render en paralelo y NVENC, contrato de assets y key-art, ComfyUI local, parallax con mapa de profundidad) están en [docs/ROADMAP.md](docs/ROADMAP.md).
+
 ## Requisitos locales
 
 - **Node.js** + navegador Chromium de Playwright (`ms-playwright` en cache o Chrome/Edge del sistema).
