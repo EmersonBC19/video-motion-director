@@ -56,7 +56,7 @@ Keep all generated stage files in a clean temporary or `scratch/` directory (or 
 - Avoid AI-generated "neon 3D glowing spheres/crystals" artwork unless specifically requested; rely on authentic UI footage, editorial typography, Figma-style exploded 3D layers, clean vector SVG flow diagrams, and calibrated studio lighting.
 
 ### 4. Build the 60fps Studio Stage + Sound Cue Sheet
-Copy `./scripts/studio_stage_template.html` (and optionally `./scripts/studio_kit.js` if opening directly outside `render_studio.mjs`) to your working directory (e.g. `<workdir>/stage.html`), set `window.STAGE_CONFIG` (`aspect`, `preset`, `duration`, `fps`), and author beats matching the selected storytelling arc (`1.4s – 4.5s` each):
+Copy `./scripts/studio_stage_template.html` (and optionally `./scripts/studio_kit.js` + `./scripts/fonts/` if opening the stage directly in a browser; `render_studio.mjs` and `export_prototype.mjs` resolve both automatically) to your working directory (e.g. `<workdir>/stage.html`), set `window.STAGE_CONFIG` (`aspect`, `preset`, `duration`, `fps`), and author beats matching the selected storytelling arc (`1.4s – 4.5s` each):
 - Use `StudioKit` primitives inside `window.renderStudioFrame(t, frame, totalFrames, fps)` (make it `async` whenever awaiting `StudioKit.syncVideo(videoEl, t)`):
   - `StudioKit.autoZoomToCursor(track, t)` + `StudioKit.renderCursorOverlay(frameEl, camState)` + `StudioKit.syncVideo(videoEl, t)` for live Screen-Studio walkthroughs and embedded `recording.webm` playback.
   - `StudioKit.createDeviceFrame({ kind: 'browser' | 'phone' | 'terminal' })`, `StudioKit.renderTerminalLines`, `StudioKit.animateCounter`, and `StudioKit.renderCTAEndCard` for rapid agency showcase/ad assembly.
@@ -64,7 +64,7 @@ Copy `./scripts/studio_stage_template.html` (and optionally `./scripts/studio_ki
   - `StudioKit.mountExplodedDomLayers(containerEl, domLayersJson)` + `StudioKit.updateExplodedStack(containerEl, progress)` and `StudioKit.updateBillboard3D(frameEl, breakoutEls, progress)` for Figma-3D Z-layer depth.
   - `StudioKit.renderKineticCaptions(el, cues, t)` inside `.safe-frame` for sound-off social ads.
 - Keep motion continuous across cuts (*match cuts*, gentle camera parallax drift, flowing SVG Bezier packets, stateful node transitions, cursor tracking, animated counters, horizontal laser wipes).
-- Ensure **zero clipped text, safe-zone violations, or missing glyphs**: stick to locally verified system/web fonts, use `data-fit="shrink"` on flexible titles, and give containers generous padding.
+- Ensure **zero clipped text, safe-zone violations, or missing glyphs**: prefer the bundled OFL fonts (`Inter`, `JetBrains Mono` in `./scripts/fonts/`, already declared via `@font-face` in the template) so renders look identical on every machine; use `data-fit="shrink"` on flexible titles, and give containers generous padding.
 - Author `cues.json` matching exact keyframe timestamps (optionally with `bpm`, `pulse: true`, and stereo `pan: -1..1`):
   - `whoosh` on scene cuts / laser wipes (`riser` leading into major drops)
   - `click` / `snap` when the virtual cursor presses a button or triggers a flow action
@@ -89,6 +89,7 @@ Copy `./scripts/studio_stage_template.html` (and optionally `./scripts/studio_ki
      --previews "30,150,320,540,780,1080,1380,1680"
    ```
    *(If full `ffmpeg` is missing on another machine, `render_studio.mjs` automatically falls back to Playwright's `ffmpeg-win64.exe` exporting `.webm`.)*
+   Treat every `PAGE WARNING` / `PAGE ERROR` / `PAGE EXCEPTION` line in the render output as a defect to fix (e.g. a `StudioKit.syncVideo` seek timeout means that frame may show a stale video image).
 3. *(Optional when delivering an interactive UI/UX or data-flow prototype)* Export a self-contained single-file HTML prototype and/or standalone animated SVG:
    ```powershell
    node "<skill_dir>/scripts/export_prototype.mjs" `

@@ -14,7 +14,7 @@ import * as path from 'path';
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
-import { ASPECT_MAP, findChromium, findFfmpeg, startStaticServer } from './studio_common.mjs';
+import { ASPECT_MAP, bundledAssetFallbacks, findChromium, findFfmpeg, startStaticServer } from './studio_common.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -202,12 +202,25 @@ async function renderPass({ browser, baseUrl, stageName, ff, args, width, height
 
   try {
     const page = await context.newPage();
+    // Surface stage warnings/errors (e.g. StudioKit.syncVideo timeouts) instead of failing silently.
+    const tag = aspect ? ` [${aspect}]` : '';
+    page.on('console', (msg) => {
+      const type = msg.type();
+      if (type === 'warning' || type === 'error') console.warn(`PAGE ${type.toUpperCase()}${tag}: ${msg.text()}`);
+    });
+    page.on('pageerror', (err) => console.warn(`PAGE EXCEPTION${tag}: ${err.message}`));
     const qs = new URLSearchParams({ render: '1' });
     if (aspect) qs.set('aspect', aspect);
     if (args.preset) qs.set('preset', args.preset);
     if (args.safeZones) qs.set('safeZones', '1');
     await page.goto(`${baseUrl}/${encodeURIComponent(stageName)}?${qs.toString()}`, { waitUntil: 'networkidle' });
-    await page.evaluate(() => document.fonts?.ready);
+    // Force every declared @font-face to load (not just glyphs already on screen) so text
+    // revealed later in the timeline never renders with a fallback font.
+    await page.evaluate(async () => {
+      if (!document.fonts) return;
+      await Promise.all([...document.fonts].map((f) => f.load().catch(() => {})));
+      await document.fonts.ready;
+    });
 
     for (let i = 0; i < totalFrames; i++) {
       const t = i / args.fps;
@@ -312,7 +325,7 @@ async function main() {
   });
   const { server, baseUrl } = await startStaticServer(stageDir, {
     defaultFile: stageName,
-    fallbackFiles: { 'studio_kit.js': path.join(__dirname, 'studio_kit.js') },
+    fallbackFiles: bundledAssetFallbacks(__dirname),
   });
 
   try {

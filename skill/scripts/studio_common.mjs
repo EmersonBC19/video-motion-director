@@ -34,6 +34,21 @@ export const MIME_TYPES = {
 };
 
 /**
+ * Static-server fallbacks so a stage copied to any workdir can still load the bundled
+ * studio_kit.js and the bundled OFL fonts in ./fonts without copying them alongside.
+ */
+export function bundledAssetFallbacks(scriptsDir) {
+  const map = { 'studio_kit.js': path.join(scriptsDir, 'studio_kit.js') };
+  const fontsDir = path.join(scriptsDir, 'fonts');
+  if (fs.existsSync(fontsDir)) {
+    for (const f of fs.readdirSync(fontsDir)) {
+      if (f.toLowerCase().endsWith('.woff2')) map[f] = path.join(fontsDir, f);
+    }
+  }
+  return map;
+}
+
+/**
  * Resolves a local Chromium/Chrome/Edge executable from env, ms-playwright cache, or system paths.
  */
 export function findChromium() {
@@ -120,6 +135,12 @@ export function startStaticServer(rootDir, options = {}) {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+      // Chromium always asks for a favicon; answer quietly so it doesn't show up as a stage 404.
+      if (urlPath === '/favicon.ico') {
+        res.statusCode = 204;
+        res.end();
+        return;
+      }
       const safeRel = path.normalize(urlPath).replace(/^(\.\.[/\\])+/, '');
       let fullPath = path.resolve(absRoot, safeRel === path.sep ? defaultFile : safeRel.replace(/^[/\\]+/, ''));
 

@@ -1,1 +1,11 @@
-{"name":"video-motion-director-scripts","private":true,"type":"module","dependencies":{"playwright-core":"^1.65.1"}}
+{
+  "name": "video-motion-director-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node verify_suite.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}

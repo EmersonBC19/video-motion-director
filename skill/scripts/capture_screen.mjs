@@ -73,7 +73,7 @@ async function captureLayer(page, outDir, spec, vpW, vpH, idx) {
  * Fallback live video recorder using CDP Page.startScreencast + system FFmpeg
  * when Playwright's bundled ffmpeg-win64.exe is not installed.
  */
-async function startCdpScreencast(context, page, outFile) {
+async function startCdpScreencast(context, page, outFile, maxSize = {}) {
   const ff = findFfmpeg();
   // Always capture screen-video recordings as VP8 WebM with frequent keyframes (-g 10)
   // so open-source Playwright Chromium can decode and frame-seek them inside <video>.
@@ -98,7 +98,15 @@ async function startCdpScreencast(context, page, outFile) {
     await cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
   });
 
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, everyNthFrame: 1 });
+  // Without maxWidth/maxHeight Chromium emits CSS-pixel (1x) frames; request device pixels
+  // so the recording matches the @2x screenshots and stays sharp under auto-zoom.
+  await cdp.send('Page.startScreencast', {
+    format: 'jpeg',
+    quality: 90,
+    everyNthFrame: 1,
+    ...(maxSize.width ? { maxWidth: Math.round(maxSize.width) } : {}),
+    ...(maxSize.height ? { maxHeight: Math.round(maxSize.height) } : {}),
+  });
   return {
     outFile: finalOut,
     stop: async () => {
@@ -144,7 +152,12 @@ async function main() {
   const recordVideo = Boolean(args.recordVideo || plan.recordVideo);
 
   const chromiumExe = findChromium();
-  const browser = await chromium.launch({ ...(chromiumExe ? { executablePath: chromiumExe } : {}) });
+  const browser = await chromium.launch({
+    ...(chromiumExe ? { executablePath: chromiumExe } : {}),
+    // CDP screencast frames ignore the emulated deviceScaleFactor and arrive at 1x;
+    // forcing the browser DPR makes --record-video match the @2x screenshots.
+    ...(recordVideo && scale !== 1 ? { args: [`--force-device-scale-factor=${scale}`] } : {}),
+  });
   const context = await browser.newContext({
     viewport: { width: vpW, height: vpH },
     deviceScaleFactor: scale,
@@ -169,7 +182,10 @@ async function main() {
 
     // Start screencast after initial document load so frame 0 is never a blank white tab.
     if (recordVideo) {
-      cdpRecorder = await startCdpScreencast(context, page, path.join(outDir, plan.videoName || 'recording.webm'));
+      cdpRecorder = await startCdpScreencast(context, page, path.join(outDir, plan.videoName || 'recording.webm'), {
+        width: vpW * scale,
+        height: vpH * scale,
+      });
       t0 = Date.now();
     }
 

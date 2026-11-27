@@ -5,6 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <script src="./studio_kit.js"></script>
 <style>
+  /* Bundled OFL fonts (scripts/fonts) so renders look identical on every machine.
+     render_studio.mjs / export_prototype.mjs resolve ./fonts/* even if not copied to the workdir. */
+  @font-face {
+    font-family: 'Inter';
+    src: url('./fonts/Inter-Variable.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    src: url('./fonts/JetBrainsMono-Variable.woff2') format('woff2');
+    font-weight: 100 800;
+    font-style: normal;
+    font-display: block;
+  }
+
   :root {
     --stage-w: 1920px;
     --stage-h: 1080px;

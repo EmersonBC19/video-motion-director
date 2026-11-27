@@ -29,6 +29,18 @@ El agente ya incorpora la gramática visual de producción sin exigir al usuario
 - **FFmpeg completo** (recomendado: `winget install Gyan.FFmpeg`) para exportar MP4 H.264 60fps con pista de audio AAC. Si no existe, `render_studio.mjs` usa automáticamente el binario recortado de Playwright en formato `.webm`.
 - `playwright-core` dentro de los directorios de destino `scripts/` (instalado automáticamente por `sync.ps1`).
 
+## Verificar antes de sincronizar
+
+Suite de humo de punta a punta (audio, render multiformato con BGM/voz, lossless, fuentes incluidas, prototipo HTML y captura con capas + video @2x):
+
+```powershell
+cd .\skill\scripts
+npm install   # solo la primera vez
+npm test      # o: node verify_suite.mjs --keep  (conserva la carpeta temporal)
+```
+
+Las fuentes de `skill/scripts/fonts/` (Inter y JetBrains Mono) se distribuyen bajo SIL Open Font License 1.1; ver los `OFL-*.txt` de esa carpeta.
+
 ## Actualizar tras editar algo aquí
 
 Edita siempre dentro de esta carpeta (`skill/`, `plugin/` o `claude/`) y ejecuta:

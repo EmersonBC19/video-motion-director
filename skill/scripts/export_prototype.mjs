@@ -13,7 +13,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
-import { findChromium, startStaticServer } from './studio_common.mjs';
+import { bundledAssetFallbacks, findChromium, startStaticServer } from './studio_common.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -73,6 +73,17 @@ function bundleHtmlPrototype(stagePath, inlineAssets) {
       return `${pre}data:${MIME_DATA[ext]};base64,${b64}${post}`;
     });
   }
+
+  // Always inline woff2 fonts referenced from CSS url(...) (stage-local first, then the bundled
+  // ./fonts) so the single-file prototype keeps its typography when opened via file://.
+  const fontFallbacks = bundledAssetFallbacks(__dirname);
+  html = html.replace(/url\((["']?)([^"')]+\.woff2)\1\)/gi, (full, _q, ref) => {
+    if (/^(https?:|data:|blob:)/i.test(ref)) return full;
+    const local = path.resolve(stageDir, ref.split('?')[0].split('#')[0]);
+    const src = fs.existsSync(local) ? local : fontFallbacks[path.basename(local)];
+    if (!src || !fs.existsSync(src)) return full;
+    return `url("data:font/woff2;base64,${fs.readFileSync(src).toString('base64')}")`;
+  });
   return html;
 }
 
@@ -83,7 +94,7 @@ async function extractFlowSvg(stagePath, duration) {
 
   const { server, baseUrl } = await startStaticServer(stageDir, {
     defaultFile: stageName,
-    fallbackFiles: { 'studio_kit.js': path.join(__dirname, 'studio_kit.js') },
+    fallbackFiles: bundledAssetFallbacks(__dirname),
   });
   const exe = findChromium();
   const browser = await chromium.launch({ ...(exe ? { executablePath: exe } : {}) });

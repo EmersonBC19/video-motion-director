@@ -28,6 +28,10 @@ function Copy-SkillContent {
   Get-ChildItem -File $srcScripts | ForEach-Object {
     Copy-Item -Force $_.FullName (Join-Path $dstScripts $_.Name)
   }
+  # Asset subfolders (e.g. fonts/) — everything except node_modules
+  Get-ChildItem -Directory $srcScripts | Where-Object { $_.Name -ne 'node_modules' } | ForEach-Object {
+    Copy-Item -Recurse -Force $_.FullName $dstScripts
+  }
 
   $pwPkg = Join-Path $dstScripts 'node_modules\playwright-core\package.json'
   if ($ReinstallDeps -or -not (Test-Path $pwPkg)) {

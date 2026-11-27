@@ -976,9 +976,15 @@
    */
   async function syncVideo(videoEl, t, opts = {}) {
     if (!videoEl || videoEl.dataset.syncFailed === '1') return;
+    // Offline renders can afford to wait; interactive playback must stay responsive.
+    const rendering = Boolean(globalScope.__STUDIO_RENDERING__);
+    const metadataTimeoutMs = Number(opts.metadataTimeoutMs ?? (rendering ? 8000 : 1500));
+    const seekTimeoutMs = Number(opts.seekTimeoutMs ?? (rendering ? 5000 : 500));
+    const label = videoEl.id ? `#${videoEl.id}` : (videoEl.currentSrc || videoEl.src || '<video>');
+
     if (videoEl.readyState < 1) {
       await new Promise((resolve) => {
-        const timer = setTimeout(resolve, 1500);
+        const timer = setTimeout(resolve, metadataTimeoutMs);
         const done = () => { clearTimeout(timer); resolve(); };
         videoEl.addEventListener('loadedmetadata', done, { once: true });
         videoEl.addEventListener('error', () => { videoEl.dataset.syncFailed = '1'; done(); }, { once: true });
@@ -986,6 +992,10 @@
     }
     if (videoEl.error || videoEl.readyState < 1) {
       videoEl.dataset.syncFailed = '1';
+      const reason = videoEl.error
+        ? `failed to load (media error ${videoEl.error.code})`
+        : `did not load metadata within ${metadataTimeoutMs}ms`;
+      console.warn(`[StudioKit.syncVideo] ${label} ${reason}; video sync disabled for the rest of the render.`);
       return;
     }
 
@@ -1001,11 +1011,17 @@
     if (!videoEl.paused) videoEl.pause();
     if (Math.abs((videoEl.currentTime || 0) - target) < 0.008) return;
 
-    await new Promise((resolve) => {
-      const timer = setTimeout(resolve, 500);
-      videoEl.addEventListener('seeked', () => { clearTimeout(timer); resolve(); }, { once: true });
+    const seeked = await new Promise((resolve) => {
+      const timer = setTimeout(() => resolve(false), seekTimeoutMs);
+      videoEl.addEventListener('seeked', () => { clearTimeout(timer); resolve(true); }, { once: true });
       videoEl.currentTime = target;
     });
+    if (!seeked) {
+      console.warn(
+        `[StudioKit.syncVideo] ${label} seek to ${target.toFixed(3)}s timed out after ${seekTimeoutMs}ms; ` +
+        'this frame may show a stale video image.',
+      );
+    }
   }
 
   /**
