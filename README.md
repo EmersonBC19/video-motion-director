@@ -41,6 +41,18 @@ npm test      # o: node verify_suite.mjs --keep  (conserva la carpeta temporal)
 
 Las fuentes de `skill/scripts/fonts/` (Inter y JetBrains Mono) se distribuyen bajo SIL Open Font License 1.1; ver los `OFL-*.txt` de esa carpeta.
 
+## Benchmark del render (por máquina)
+
+`bench_render.mjs` mide por separado la captura de Chromium (modos por defecto / GPU / software, 1–N páginas en paralelo), la codificación (libx264 frente a NVENC / QSV / AMF, con tamaño y SSIM) y el render real con ambas a la vez. Cada tiempo es la mediana de varias ejecuciones. Al final imprime una recomendación y guarda un informe JSON sin rutas locales.
+
+```powershell
+cd .\skill\scripts
+node bench_render.mjs --out ..\..\benchmarks\<equipo>.json          # completo: 1080p + 4K (varios minutos)
+node bench_render.mjs --quick --out ..\..\benchmarks\<equipo>.json  # rápido: solo 1080p
+```
+
+Los informes se versionan en [`benchmarks/`](benchmarks/) para comparar equipos (por ejemplo, `laptop-irisxe-quick.json` frente al PC con GPU dedicada). Cierra otras aplicaciones pesadas mientras corre: el ruido del sistema altera mucho los resultados.
+
 ## Actualizar tras editar algo aquí
 
 Edita siempre dentro de esta carpeta (`skill/`, `plugin/` o `claude/`) y ejecuta:

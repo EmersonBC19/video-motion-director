@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node verify_suite.mjs"
+    "test": "node verify_suite.mjs",
+    "bench": "node bench_render.mjs"
   },
   "dependencies": {
     "playwright-core": "^1.65.1"

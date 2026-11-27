@@ -1,0 +1,181 @@
+{
+  "date": "2026-11-27T21:10:48.302Z",
+  "options": {
+    "res": [
+      "1080p"
+    ],
+    "workers": [
+      1,
+      2
+    ],
+    "frames": 30,
+    "repeat": 2,
+    "quick": true,
+    "stage": null,
+    "out": "laptop-irisxe-quick.json",
+    "keep": false
+  },
+  "system": {
+    "platform": "win32 10.0.26300",
+    "cpu": "11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz",
+    "cpuThreads": 8,
+    "ramGb": 15.7,
+    "node": "v24.18.1",
+    "gpus": [
+      "Intel(R) Iris(R) Xe Graphics"
+    ],
+    "nvidia": null,
+    "ffmpeg": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "stage": "studio_stage_template.html",
+  "results": {
+    "1080p": {
+      "frames": 30,
+      "capture": [
+        {
+          "mode": "default",
+          "workers": 1,
+          "type": "jpeg",
+          "fps": 12.069449531797094
+        },
+        {
+          "mode": "default",
+          "workers": 2,
+          "type": "jpeg",
+          "fps": 26.793975754365764
+        },
+        {
+          "mode": "gpu-flags",
+          "workers": 1,
+          "type": "jpeg",
+          "fps": 12.936028349465879
+        },
+        {
+          "mode": "gpu-flags",
+          "workers": 2,
+          "type": "jpeg",
+          "fps": 25.22605446616908
+        },
+        {
+          "mode": "software",
+          "workers": 1,
+          "type": "jpeg",
+          "fps": 14.9953324478406
+        },
+        {
+          "mode": "software",
+          "workers": 2,
+          "type": "jpeg",
+          "fps": 20.56072481042616
+        },
+        {
+          "mode": "default",
+          "workers": 1,
+          "type": "png",
+          "fps": 2.2620803372379976
+        },
+        {
+          "mode": "default",
+          "workers": 2,
+          "type": "png",
+          "fps": 3.4123631068747615
+        }
+      ],
+      "encode": [
+        {
+          "name": "libx264 medium crf17",
+          "codec": "libx264",
+          "ok": true,
+          "error": null,
+          "fps": 49.904733426147885,
+          "ssim": 0.999289,
+          "sizeKb": 91.8173828125
+        },
+        {
+          "name": "libx264 veryfast crf17",
+          "codec": "libx264",
+          "ok": true,
+          "error": null,
+          "fps": 82.82876078291633,
+          "ssim": 0.998933,
+          "sizeKb": 147.0087890625
+        },
+        {
+          "name": "h264_qsv gq20",
+          "codec": "h264_qsv",
+          "ok": false,
+          "error": "[vost#0:0/h264_qsv @ 0000025cf02a5fc0] [enc:h264_qsv @ 0000025cf01ed640] Error submitting video frame to the encoder | [vost#0:0/h264_qsv @ 0000025cf02a5fc0] [enc:h264_qsv @ 0000025cf01ed640] Error encoding a frame: Invalid data found when processing input",
+          "fps": null,
+          "ssim": null,
+          "sizeKb": null
+        }
+      ],
+      "pipeline": [
+        {
+          "encoder": "libx264 medium crf17",
+          "codec": "libx264",
+          "workers": 1,
+          "fps": 10.44523653346371
+        },
+        {
+          "encoder": "libx264 medium crf17",
+          "codec": "libx264",
+          "workers": 2,
+          "fps": 16.968371860333914
+        },
+        {
+          "encoder": "libx264 veryfast crf17",
+          "codec": "libx264",
+          "workers": 1,
+          "fps": 11.621519796474765
+        },
+        {
+          "encoder": "libx264 veryfast crf17",
+          "codec": "libx264",
+          "workers": 2,
+          "fps": 21.17018910446482
+        }
+      ]
+    }
+  },
+  "encodersAvailable": [
+    "libx264 medium crf17",
+    "libx264 veryfast crf17",
+    "h264_qsv gq20"
+  ],
+  "modes": {
+    "default": {
+      "webgl": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "samePixelsAsSoftware": false
+    },
+    "gpu-flags": {
+      "webgl": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "samePixelsAsSoftware": false
+    },
+    "software": {
+      "webgl": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "samePixelsAsSoftware": true
+    }
+  },
+  "recommendation": {
+    "1080p": {
+      "captureSinglePageFps": 12.069449531797094,
+      "bestCapture": {
+        "mode": "default",
+        "workers": 2,
+        "type": "jpeg",
+        "fps": 26.793975754365764
+      },
+      "libx264MediumBestPipeline": {
+        "encoder": "libx264 medium crf17",
+        "codec": "libx264",
+        "workers": 2,
+        "fps": 16.968371860333914
+      },
+      "contentionLoss": 0.3667094418576864,
+      "bestHardwarePipeline": null,
+      "hardwareGainOverLibx264": null,
+      "hardwareSsimLoss": null
+    }
+  }
+}
